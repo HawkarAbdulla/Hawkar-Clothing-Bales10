@@ -1,0 +1,716 @@
+<!DOCTYPE html>
+<html lang="ckb" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>جل و بەرگی بالەی هاوکار | جلوبەرگ و پێڵاو بە تاک</title>
+    <link rel="icon" type="image/png" href="logo.png">
+    <meta name="description" content="جل و بەرگی بالەی هاوکار — فرۆشتنی تاک بۆ جلوبەرگ و پێڵاوی بالە بە کوالیتی زۆر باش و گەیاندن بۆ هەموو کوردستان و عێراق.">
+    <meta property="og:title" content="جل و بەرگی بالەی هاوکار">
+    <meta property="og:description" content="براندە جیهانییەکان و مۆدێلی نایاب بە تاک. داواکردن لەڕێگەی واتسئەپ.">
+    <meta property="og:type" content="website">
+    <meta property="og:image" content="https://hawkarabdulla.github.io/Hawkar-Clothing-Bales1/logo.png">
+    <meta property="og:url" content="https://hawkarabdulla.github.io/Hawkar-Clothing-Bales1/">
+    <meta name="twitter:card" content="summary">
+    <link rel="canonical" href="https://hawkarabdulla.github.io/Hawkar-Clothing-Bales1/">
+    
+    <!-- Google Fonts: Vazirmatn & Noto Kufi Arabic for crisp Kurdish typography -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Kufi+Arabic:wght@400;500;600;700;800&family=Vazirmatn:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Vazirmatn', 'Noto Kufi Arabic', 'sans-serif'],
+                    },
+                    colors: {
+                        cream: '#EEF1F3',
+                        charcoal: '#13202E',
+                        emeraldAccent: '#1F43C4',
+                        emeraldHover: '#17349A',
+                        sand: '#D6DCE2',
+                        muted: '#566472',
+                    }
+                }
+            }
+        }
+    </script>
+
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="style.css">
+</head>
+<body class="antialiased selection:bg-emeraldAccent selection:text-white">
+
+    <!-- ==================== HEADER / NAVBAR ==================== -->
+    <header class="sticky top-0 z-40 bg-cream/95 backdrop-blur-md border-b border-sand">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-20">
+                
+                <!-- Brand Logo & Name -->
+                <a href="#home" class="flex items-center gap-3 group">
+                    <img 
+                        src="logo.png" 
+                        alt="لۆگۆی جل و بەرگی بالەی هاوکار" 
+                        class="w-10 h-10 sm:w-12 sm:h-12 shrink-0 rounded-full object-cover border-2 border-amber-500/80 shadow-sm group-hover:scale-105 transition bg-white"
+                        onerror="handleImgError(this, 'هاوکار')"
+                    >
+                    <div class="flex flex-col min-w-0">
+                        <span class="font-extrabold text-sm sm:text-lg tracking-tight leading-tight text-charcoal truncate">جل و بەرگی بالەی هاوکار</span>
+                        <span class="text-[10px] sm:text-[11px] font-medium text-muted mt-0.5 truncate">فرۆشتنی تاک • کوالیتی زۆر باش</span>
+                    </div>
+                </a>
+
+                <!-- Desktop Navigation -->
+                <nav class="hidden md:flex items-center gap-7 text-sm font-semibold text-charcoal/80">
+                    <a href="#home" class="hover:text-emeraldAccent transition">سەرەکی</a>
+                    <a href="#shop" onclick="filterGender('all'); filterProducts('all');" class="hover:text-emeraldAccent transition">هەموو کاڵاکان</a>
+                    <a href="#shop" onclick="filterGender('men')" class="hover:text-emeraldAccent transition">پیاوان</a>
+                    <a href="#shop" onclick="filterGender('women')" class="hover:text-emeraldAccent transition">ئافرەتان</a>
+                    <a href="#shop" onclick="filterGender('kids')" class="hover:text-emeraldAccent transition">منداڵان</a>
+                    <a href="#faq" class="hover:text-emeraldAccent transition">پرسیار و گەیاندن</a>
+                    <a href="#about" class="hover:text-emeraldAccent transition">دەربارەمان</a>
+                </nav>
+
+                <!-- Cart Button & Mobile Menu -->
+                <div class="flex items-center gap-3">
+                    <button id="admin-btn" style="display:none" onclick="openAdminModal()" title="بەشی ئەدمین" class="relative flex items-center gap-1.5 bg-white border border-sand hover:border-emeraldAccent px-2.5 sm:px-3.5 py-2 sm:py-2.5 rounded-full text-xs sm:text-sm font-bold text-charcoal shadow-sm transition active:scale-95 shrink-0">
+                        <i class="fa-solid fa-user-shield text-emeraldAccent text-base"></i>
+                        <span class="hidden sm:inline">ئەدمین</span>
+                    </button>
+                    <button onclick="toggleCart(true)" class="relative flex items-center gap-1.5 sm:gap-2 bg-white border border-sand hover:border-emeraldAccent px-3 sm:px-4 py-2 sm:py-2.5 rounded-full text-xs sm:text-sm font-bold text-charcoal shadow-sm transition active:scale-95 shrink-0">
+                        <i class="fa-solid fa-bag-shopping text-emeraldAccent text-base"></i>
+                        <span class="hidden sm:inline">سەبەتە</span>
+                        <span id="cart-count" class="absolute -top-1.5 -left-1.5 w-5 h-5 bg-emeraldAccent text-white text-[11px] font-bold rounded-full flex items-center justify-center shadow">0</span>
+                    </button>
+
+                    <button onclick="toggleMobileMenu()" class="md:hidden w-9 h-9 sm:w-10 sm:h-10 shrink-0 rounded-full bg-white border border-sand flex items-center justify-center text-charcoal" aria-label="مێنۆ">
+                        <i class="fa-solid fa-bars"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Mobile Menu -->
+        <div id="mobile-menu" class="hidden md:hidden bg-white border-b border-sand px-4 py-4 space-y-2 text-sm font-semibold">
+            <a href="#home" onclick="toggleMobileMenu()" class="block py-2 hover:text-emeraldAccent">سەرەکی</a>
+            <a href="#shop" onclick="filterGender('all'); filterProducts('all'); toggleMobileMenu();" class="block py-2 hover:text-emeraldAccent">هەموو کاڵاکان</a>
+            <a href="#shop" onclick="filterGender('men'); toggleMobileMenu();" class="block py-2 hover:text-emeraldAccent">پیاوان</a>
+            <a href="#shop" onclick="filterGender('women'); toggleMobileMenu();" class="block py-2 hover:text-emeraldAccent">ئافرەتان</a>
+            <a href="#shop" onclick="filterGender('kids'); toggleMobileMenu();" class="block py-2 hover:text-emeraldAccent">منداڵان</a>
+            <a href="#faq" onclick="toggleMobileMenu()" class="block py-2 hover:text-emeraldAccent">پرسیار و گەیاندن</a>
+            <a href="#about" onclick="toggleMobileMenu()" class="block py-2 hover:text-emeraldAccent">دەربارەمان</a>
+        </div>
+    </header>
+
+    <!-- ==================== HERO SECTION ==================== -->
+    <section id="home" class="relative overflow-hidden bg-sand/40 border-b border-sand">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 md:py-22">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
+                
+                <!-- Text Content -->
+                <div class="lg:col-span-6 space-y-6 text-center lg:text-right">
+                    <div class="inline-flex items-center gap-2 bg-emeraldAccent/10 text-emeraldAccent px-4 py-1.5 rounded-full text-xs font-bold">
+                        <span class="w-2 h-2 rounded-full bg-emeraldAccent animate-pulse"></span>
+                        کۆلێکشنی نوێ گەیشت
+                    </div>
+                    
+                    <h1 class="text-3xl sm:text-4xl lg:text-5xl font-extrabold text-charcoal leading-[1.35]">
+                        جل و بەرگی بالەی هاوکار<br>
+                        کوالیتی زۆر باش بە تاک
+                    </h1>
+                    
+                    <p class="text-muted text-base sm:text-lg leading-relaxed max-w-xl mx-auto lg:mx-0">
+                        هەڵبژێردراوترین براندە جیهانییەکان و مۆدێلی نایاب و تایبەت بە نرخێکی گونجاو. لە هەر مۆدێلێک <strong class="text-charcoal font-bold">تەنها دانەیەک</strong> بەردەستە و دووبارە نابێتەوە.
+                    </p>
+                    
+                    <div class="flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-3 pt-2">
+                        <a href="#shop" class="w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-emeraldAccent hover:bg-emeraldHover text-white font-bold px-8 py-3.5 rounded-xl shadow-lg shadow-emeraldAccent/20 transition active:scale-95">
+                            گەڕان بەناو کاڵاکان
+                            <i class="fa-solid fa-arrow-left text-sm"></i>
+                        </a>
+                        <a href="#about" class="w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-white hover:bg-sand/60 text-charcoal border border-sand font-semibold px-6 py-3.5 rounded-xl transition">
+                            بۆچی ئێمە هەڵدەبژێریت؟
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Hero Image -->
+                <div class="lg:col-span-6">
+                    <div class="relative rounded-3xl overflow-hidden shadow-2xl border-4 border-white aspect-[4/3] bg-sand">
+                        <img 
+                            src="https://images.unsplash.com/photo-1523381210434-271e8be1f52b?auto=format&fit=crop&w=1200&q=80" 
+                            alt="جل و بەرگی بالەی هاوکار" 
+                            class="w-full h-full object-cover"
+                            onerror="handleImgError(this, 'جل و بەرگی بالەی هاوکار')"
+                        >
+                        <div class="absolute bottom-4 right-4 bg-white/95 backdrop-blur-sm p-3 sm:p-3.5 rounded-2xl shadow-lg border border-sand max-w-[250px] flex items-center gap-3">
+                            <img src="logo.png" alt="لۆگۆ" class="w-11 h-11 rounded-full object-cover border border-amber-500/70 shrink-0" onerror="handleImgError(this, 'هاوکار')">
+                            <div>
+                                <div class="flex items-center gap-1.5 text-emeraldAccent font-bold text-xs mb-0.5">
+                                    <i class="fa-solid fa-certificate"></i>
+                                    کوالیتی زۆر باش
+                                </div>
+                                <p class="text-[11px] text-muted leading-snug">هەموو پارچەکان بە وردی پشکنینیان بۆ کراوە و خاوێن کراونەتەوە.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </section>
+
+    <!-- ==================== SHOP & CATEGORY FILTERS ==================== -->
+    <main id="shop" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
+        
+        <div class="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-6">
+            <div>
+                <h2 class="text-2xl sm:text-3xl font-extrabold text-charcoal">کاڵا بەردەستەکان</h2>
+                <p class="text-muted text-sm mt-2">کلیک لەسەر هەر کاڵایەک بکە بۆ بینینی وێنەی زیاتر و وردەکارییەکان.</p>
+            </div>
+
+            <!-- Category Filter Tabs + Size Guide Button -->
+            <div class="flex flex-wrap items-center gap-2">
+                <button onclick="filterProducts('all')" data-filter="all" class="filter-btn px-4 py-2 rounded-full text-sm font-bold transition bg-emeraldAccent text-white shadow-sm">
+                    هەمووی
+                </button>
+                <button onclick="filterProducts('jacket')" data-filter="jacket" class="filter-btn px-4 py-2 rounded-full text-sm font-semibold transition bg-white text-charcoal border border-sand hover:border-emeraldAccent">
+                    چاکەت و پالتۆ
+                </button>
+                <button onclick="filterProducts('tops')" data-filter="tops" class="filter-btn px-4 py-2 rounded-full text-sm font-semibold transition bg-white text-charcoal border border-sand hover:border-emeraldAccent">
+                    تیشێرت و هودی
+                </button>
+                <button onclick="filterProducts('pants')" data-filter="pants" class="filter-btn px-4 py-2 rounded-full text-sm font-semibold transition bg-white text-charcoal border border-sand hover:border-emeraldAccent">
+                    پانتۆڵ
+                </button>
+                <button onclick="filterProducts('shoes')" data-filter="shoes" class="filter-btn px-4 py-2 rounded-full text-sm font-semibold transition bg-white text-charcoal border border-sand hover:border-emeraldAccent">
+                    پێڵاو
+                </button>
+                <button onclick="openSizeGuide()" class="px-4 py-2 rounded-full text-sm font-bold transition bg-white text-emeraldAccent border border-emeraldAccent hover:bg-emeraldAccent hover:text-white flex items-center gap-2">
+                    <i class="fa-solid fa-ruler"></i>
+                    خشتەی قەبارەکان
+                </button>
+            </div>
+        </div>
+
+        <!-- Gender Filter Tabs + Quick Search Bar -->
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-8">
+            <div class="flex flex-wrap items-center gap-2" id="gender-filter-buttons">
+                <span class="text-xs font-bold text-muted ml-1">جیاکردنەوە:</span>
+                <button onclick="filterGender('all')" data-gender="all" class="gender-btn px-3.5 py-2 rounded-full text-xs sm:text-sm font-bold transition bg-emeraldAccent text-white shadow-sm">
+                    هەمووی
+                </button>
+                <button onclick="filterGender('men')" data-gender="men" class="gender-btn px-3.5 py-2 rounded-full text-xs sm:text-sm font-semibold transition bg-white text-charcoal border border-sand hover:border-emeraldAccent">
+                    پیاوان
+                </button>
+                <button onclick="filterGender('women')" data-gender="women" class="gender-btn px-3.5 py-2 rounded-full text-xs sm:text-sm font-semibold transition bg-white text-charcoal border border-sand hover:border-emeraldAccent">
+                    ئافرەتان
+                </button>
+                <button onclick="filterGender('kids')" data-gender="kids" class="gender-btn px-3.5 py-2 rounded-full text-xs sm:text-sm font-semibold transition bg-white text-charcoal border border-sand hover:border-emeraldAccent">
+                    منداڵان
+                </button>
+            </div>
+
+            <!-- Quick Search by Name or Size -->
+            <div class="relative w-full sm:w-80">
+                <i class="fa-solid fa-magnifying-glass absolute right-3.5 top-1/2 -translate-y-1/2 text-muted text-sm"></i>
+                <input 
+                    type="text" 
+                    id="product-search" aria-label="گەڕان" 
+                    oninput="handleSearch(this.value)"
+                    placeholder="گەڕان بە کۆد، ناوی کاڵا یان قەبارە (1000000, L, 42)..." 
+                    class="w-full pr-10 pl-9 py-2.5 rounded-full bg-white border border-sand text-sm text-charcoal placeholder:text-muted/80 focus:outline-none focus:border-emeraldAccent shadow-xs transition"
+                >
+                <button 
+                    type="button" 
+                    id="clear-search-btn" 
+                    onclick="clearSearch()" 
+                    class="hidden absolute left-3 top-1/2 -translate-y-1/2 text-muted hover:text-charcoal text-xs"
+                    aria-label="سڕینەوەی گەڕان"
+                >
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- Product Grid -->
+        <div id="product-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+            <!-- Populated by JavaScript -->
+        </div>
+
+    </main>
+
+    <!-- ==================== ABOUT / FEATURES STRIP ==================== -->
+    <section id="about" class="bg-white border-t border-b border-sand py-14">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center max-w-2xl mx-auto mb-10">
+                <h2 class="text-2xl sm:text-3xl font-extrabold text-charcoal">تایبەتمەندییەکانی جل و بەرگی بالەی هاوکار</h2>
+                <p class="text-muted text-sm mt-2">هەڵبژێردراوترین براندە جیهانییەکان بە شێوەی تاک و نرخێکی گونجاو.</p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <div class="p-6 rounded-2xl bg-cream border border-sand/80 text-center space-y-3">
+                    <div class="w-12 h-12 mx-auto rounded-xl bg-emeraldAccent/10 text-emeraldAccent flex items-center justify-center text-xl">
+                        <i class="fa-solid fa-award"></i>
+                    </div>
+                    <h3 class="font-bold text-charcoal text-base">کوالیتی زۆر باش</h3>
+                    <p class="text-xs text-muted leading-relaxed">هەموو جلوبەرگ و پێڵاوەکان بە وردی پشکنینیان بۆ دەکرێت و خاوێن دەکرێنەوە پێش فرۆشتن.</p>
+                </div>
+
+                <div class="p-6 rounded-2xl bg-cream border border-sand/80 text-center space-y-3">
+                    <div class="w-12 h-12 mx-auto rounded-xl bg-emeraldAccent/10 text-emeraldAccent flex items-center justify-center text-xl">
+                        <i class="fa-solid fa-gem"></i>
+                    </div>
+                    <h3 class="font-bold text-charcoal text-base">تەنها دانەیەک لە هەر مۆدێلێک</h3>
+                    <p class="text-xs text-muted leading-relaxed">مۆدێلی نایاب و تایبەت کە دووبارە نابنەوە، ستایلێکی جیاوازت پێدەبەخشێت.</p>
+                </div>
+
+                <div class="p-6 rounded-2xl bg-cream border border-sand/80 text-center space-y-3">
+                    <div class="w-12 h-12 mx-auto rounded-xl bg-emeraldAccent/10 text-emeraldAccent flex items-center justify-center text-xl">
+                        <i class="fa-solid fa-truck-fast"></i>
+                    </div>
+                    <h3 class="font-bold text-charcoal text-base">گەیاندن بۆ هەموو شارەکان</h3>
+                    <p class="text-xs text-muted leading-relaxed">گەیاندنی خێرا بۆ هەموو شار و شارۆچکەکانی کوردستان و عێراق بە پارەدان لە کاتی وەرگرتن.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ==================== FAQ & DELIVERY INFO ==================== -->
+    <section id="faq" class="bg-cream border-b border-sand py-16">
+        <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center max-w-2xl mx-auto mb-10">
+                <h2 class="text-2xl sm:text-3xl font-extrabold text-charcoal">پرسیارە باوەکان و زانیاری گەیاندن</h2>
+                <p class="text-muted text-sm mt-2">نرخی گەیاندن، کاتی گەیشتن بۆ شارەکان، و زانیاری گرنگ دەربارەی کڕین.</p>
+            </div>
+
+            <!-- Delivery Rates Table -->
+            <div class="bg-white rounded-2xl border border-sand overflow-hidden shadow-xs mb-8">
+                <div class="p-4 sm:p-5 border-b border-sand bg-sand/30 flex items-center gap-2.5">
+                    <i class="fa-solid fa-truck-fast text-emeraldAccent text-lg"></i>
+                    <h3 class="font-bold text-charcoal text-base">نرخ و کاتی گەیاندن بۆ شارەکان</h3>
+                </div>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-right text-sm">
+                        <thead class="bg-cream text-charcoal font-bold text-xs sm:text-sm">
+                            <tr>
+                                <th class="p-3.5 border-b border-sand">شار / ناوچە</th>
+                                <th class="p-3.5 border-b border-sand">نرخی گەیاندن</th>
+                                <th class="p-3.5 border-b border-sand">کاتی گەیشتن</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-sand/60 text-xs sm:text-sm">
+                            <tr class="hover:bg-cream/50">
+                                <td class="p-3.5 font-bold text-charcoal">هەموو کوردستان (هەولێر، سلێمانی، دهۆک، هەڵەبجە و قەزا و ناحییەکان)</td>
+                                <td class="p-3.5 font-bold text-emeraldAccent">4,000 د.ع</td>
+                                <td class="p-3.5 text-muted">١ تا ٢ ڕۆژ</td>
+                            </tr>
+                            <tr class="hover:bg-cream/50">
+                                <td class="p-3.5 font-bold text-charcoal">کەرکوک و شارەکانی تری عێراق (بەغدا، موسڵ، بەسڕە...)</td>
+                                <td class="p-3.5 font-bold text-emeraldAccent">5,000 د.ع</td>
+                                <td class="p-3.5 text-muted">٢ تا ٤ ڕۆژ</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- FAQ Accordion -->
+            <div class="space-y-3">
+                <details class="group bg-white rounded-2xl border border-sand p-4 sm:p-5 open:shadow-sm transition">
+                    <summary class="flex items-center justify-between cursor-pointer font-bold text-charcoal text-sm sm:text-base list-none">
+                        <span>چۆن داواکاری تۆمار بکەم؟</span>
+                        <i class="fa-solid fa-chevron-down text-emeraldAccent text-xs transition-transform group-open:rotate-180"></i>
+                    </summary>
+                    <p class="text-muted text-xs sm:text-sm leading-relaxed mt-3 pt-3 border-t border-sand/60">
+                        دەتوانیت کاڵاکان زیاد بکەیتە سەبەتەوە و لە سەبەتەوە ناو و ناونیشانت بنێریت بۆ واتسئەپ، یان ڕاستەوخۆ کلیک لە دوگمەی واتسئەپی تەنیشت هەر کاڵایەک بکەیت.
+                    </p>
+                </details>
+
+                <details class="group bg-white rounded-2xl border border-sand p-4 sm:p-5 open:shadow-sm transition">
+                    <summary class="flex items-center justify-between cursor-pointer font-bold text-charcoal text-sm sm:text-base list-none">
+                        <span>پارەدان چۆن دەبێت؟</span>
+                        <i class="fa-solid fa-chevron-down text-emeraldAccent text-xs transition-transform group-open:rotate-180"></i>
+                    </summary>
+                    <p class="text-muted text-xs sm:text-sm leading-relaxed mt-3 pt-3 border-t border-sand/60">
+                        پارەدان بە شێوەی کاشە لە کاتی وەرگرتنی کاڵاکەدا لە بەردەم ماڵی خۆت (Cash on Delivery).
+                    </p>
+                </details>
+
+                <details class="group bg-white rounded-2xl border border-sand p-4 sm:p-5 open:shadow-sm transition">
+                    <summary class="flex items-center justify-between cursor-pointer font-bold text-charcoal text-sm sm:text-base list-none">
+                        <span>ئایا دەتوانم کاڵا بگۆڕمەوە ئەگەر قەبارەکەم نەبوو؟</span>
+                        <i class="fa-solid fa-chevron-down text-emeraldAccent text-xs transition-transform group-open:rotate-180"></i>
+                    </summary>
+                    <p class="text-muted text-xs sm:text-sm leading-relaxed mt-3 pt-3 border-t border-sand/60">
+                        بەهۆی ئەوەی کاڵاکانی بالە تاک دانەن، تکایە پێش داواکردن سەیری <button type="button" onclick="openSizeGuide()" class="text-emeraldAccent font-bold underline">خشتەی قەبارەکان</button> بکە؛ ئەگەر کێشەیەک هەبێت دەتوانیت لە ماوەی ٢٤ کاتژمێردا پەیوەندیمان پێوە بکەیت.
+                    </p>
+                </details>
+            </div>
+        </div>
+    </section>
+
+    <!-- ==================== FOOTER (NO COPYRIGHT YEAR/SYMBOL) ==================== -->
+    <footer class="bg-charcoal text-cream/90 pt-12 pb-8">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8 pb-8 border-b border-white/10">
+                
+                <div class="space-y-3">
+                    <div class="flex items-center gap-3">
+                        <img src="logo.png" alt="لۆگۆی جل و بەرگی بالەی هاوکار" class="w-12 h-12 rounded-full object-cover border border-amber-500/70 bg-white" onerror="handleImgError(this, 'هاوکار')">
+                        <h3 class="font-extrabold text-lg text-white">جل و بەرگی بالەی هاوکار</h3>
+                    </div>
+                    <p class="text-sm text-cream/70 leading-relaxed max-w-sm">
+                        فرۆشتنی تاک بۆ جلوبەرگ و پێڵاوی بالە، براندە جیهانییەکان و مۆدێلی نایاب و تایبەت بە کوالیتی زۆر باش.
+                    </p>
+                </div>
+
+                <div class="space-y-3">
+                    <h4 class="font-bold text-white text-base">زانیاری گەیاندن</h4>
+                    <div class="flex items-start gap-2.5 text-sm text-cream/70">
+                        <i class="fa-solid fa-location-dot text-emeraldHover mt-1"></i>
+                        <p>گەیاندن بۆ هەموو شارەکانی کوردستان و عێراق بەردەستە.</p>
+                    </div>
+                    <div class="flex items-center gap-2.5 text-sm text-cream/70">
+                        <i class="fa-brands fa-whatsapp text-emeraldHover text-lg"></i>
+                        <a href="https://wa.me/9647701326492" target="_blank" rel="noopener noreferrer" class="hover:text-white transition" dir="ltr">+964 770 132 6492</a>
+                    </div>
+                </div>
+
+                <div class="space-y-3">
+                    <h4 class="font-bold text-white text-base">تۆڕە کۆمەڵایەتییەکان</h4>
+                    <div class="flex items-center gap-3 pt-1">
+                        <a href="https://www.instagram.com/Hawkar_Clothing_Bales" target="_blank" rel="noopener noreferrer" class="w-10 h-10 rounded-full bg-white/10 hover:bg-emeraldAccent flex items-center justify-center text-white transition" aria-label="Instagram" title="Instagram">
+                            <i class="fa-brands fa-instagram"></i>
+                        </a>
+                        <a href="https://www.tiktok.com/@Hawkar_Clothing_Bales" target="_blank" rel="noopener noreferrer" class="w-10 h-10 rounded-full bg-white/10 hover:bg-emeraldAccent flex items-center justify-center text-white transition" aria-label="TikTok" title="TikTok">
+                            <i class="fa-brands fa-tiktok"></i>
+                        </a>
+                        <a href="https://www.facebook.com/Hawkar_Clothing_Bales" target="_blank" rel="noopener noreferrer" class="w-10 h-10 rounded-full bg-white/10 hover:bg-emeraldAccent flex items-center justify-center text-white transition" aria-label="Facebook" title="Facebook">
+                            <i class="fa-brands fa-facebook-f"></i>
+                        </a>
+                        <a href="https://www.snapchat.com/add/Hawkar_Clothing_Bales" target="_blank" rel="noopener noreferrer" class="w-10 h-10 rounded-full bg-white/10 hover:bg-emeraldAccent flex items-center justify-center text-white transition" aria-label="Snapchat" title="Snapchat">
+                            <i class="fa-brands fa-snapchat"></i>
+                        </a>
+                    </div>
+                </div>
+
+            </div>
+
+            <div class="pt-6 text-center text-xs sm:text-sm text-cream/70">
+                <strong class="text-white">جل و بەرگی بالەی هاوکار</strong> — هەموو مافەکان پارێزراون
+            </div>
+        </div>
+    </footer>
+
+    <!-- ==================== PRODUCT DETAIL MODAL ==================== -->
+    <div id="product-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 sm:p-6" role="dialog" aria-modal="true">
+        <div onclick="closeProductModal()" class="fixed inset-0 bg-charcoal/65 backdrop-blur-sm"></div>
+
+        <div class="relative z-10 bg-white w-full max-w-4xl rounded-3xl shadow-2xl border border-sand overflow-hidden max-h-[92vh] flex flex-col md:flex-row animate-fade-in">
+            
+            <button onclick="closeProductModal()" class="absolute top-3 left-3 z-20 w-10 h-10 rounded-full bg-white/95 hover:bg-sand text-charcoal flex items-center justify-center shadow-md transition active:scale-95" aria-label="داخستن">
+                <i class="fa-solid fa-xmark text-lg"></i>
+            </button>
+
+            <div class="w-full md:w-1/2 bg-cream p-4 sm:p-5 flex flex-col gap-3 border-b md:border-b-0 md:border-l border-sand">
+                <div class="relative aspect-[4/4] sm:aspect-[4/5] rounded-2xl overflow-hidden bg-sand/50">
+                    <img id="modal-main-image" src="" alt="وێنەی کاڵا" class="w-full h-full object-cover" onerror="handleImgError(this, 'وێنەی کاڵا')">
+                    
+                    <button onclick="changeModalImage(-1)" class="absolute right-3 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-white/90 hover:bg-white text-charcoal shadow-md flex items-center justify-center transition active:scale-95" aria-label="پێشوو">
+                        <i class="fa-solid fa-chevron-right"></i>
+                    </button>
+                    <button onclick="changeModalImage(1)" class="absolute left-3 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-white/90 hover:bg-white text-charcoal shadow-md flex items-center justify-center transition active:scale-95" aria-label="دواتر">
+                        <i class="fa-solid fa-chevron-left"></i>
+                    </button>
+
+                    <span class="absolute top-3 right-3 bg-charcoal/85 text-white text-[11px] font-bold px-3 py-1 rounded-full shadow">
+                        تاک - کوالیتی زۆر باش
+                    </span>
+                </div>
+
+                <div id="modal-thumbnails" class="grid grid-cols-3 gap-2">
+                </div>
+            </div>
+
+            <div class="w-full md:w-1/2 p-5 sm:p-7 flex flex-col justify-between overflow-y-auto gap-5">
+                <div class="space-y-4">
+                    <div class="flex flex-wrap items-center gap-2">
+                        <span id="modal-category" class="bg-emeraldAccent/10 text-emeraldAccent text-xs font-bold px-3 py-1 rounded-full"></span>
+                        <span id="modal-gender" class="bg-cream border border-sand text-charcoal text-xs font-bold px-3 py-1 rounded-full"></span>
+                    </div>
+
+                    <h3 id="modal-title" class="text-xl sm:text-2xl font-extrabold text-charcoal leading-snug"></h3>
+
+                    <div class="flex flex-wrap items-center gap-3">
+                        <span id="modal-price" class="text-2xl font-extrabold text-emeraldAccent"></span>
+                        <span id="modal-size" class="bg-cream border border-sand px-3 py-1.5 rounded-xl text-sm font-bold text-charcoal"></span>
+                    </div>
+
+                    <div class="pt-3 border-t border-sand/80">
+                        <h4 class="text-xs font-bold text-muted mb-1.5">وەسفی کاڵا:</h4>
+                        <p id="modal-description" class="text-sm text-charcoal/85 leading-relaxed"></p>
+                    </div>
+
+                    <div class="bg-cream rounded-2xl p-3.5 border border-sand/70 space-y-1.5 text-xs text-charcoal font-medium">
+                        <div class="flex items-center gap-2">
+                            <i class="fa-solid fa-check-circle text-emeraldAccent"></i>
+                            پشکنینی تەواوی بۆ کراوە و خاوێنە
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <i class="fa-solid fa-truck-fast text-emeraldAccent"></i>
+                            گەیاندن بۆ هەموو شارەکان بەردەستە
+                        </div>
+                    </div>
+                </div>
+
+                <div class="sticky bottom-0 bg-white/95 backdrop-blur-sm pt-3 pb-1 -mx-5 px-5 sm:mx-0 sm:px-0 sm:static sm:bg-transparent border-t sm:border-t-0 border-sand/80 flex items-center gap-2.5">
+                    <button id="modal-add-btn" class="flex-1 py-3.5 rounded-xl text-sm font-bold transition flex items-center justify-center gap-2 bg-emeraldAccent hover:bg-emeraldHover text-white shadow-lg shadow-emeraldAccent/20 active:scale-95">
+                        <i class="fa-solid fa-cart-plus"></i>
+                        زیادکردن بۆ سەبەتە
+                    </button>
+                    <a id="modal-whatsapp-btn" href="#" target="_blank" rel="noopener noreferrer" class="py-3.5 px-4 rounded-xl bg-[#25D366] hover:bg-[#1EBE5D] text-white font-bold text-sm flex items-center justify-center gap-2 shadow-md transition active:scale-95" aria-label="داواکردن لە واتسئەپ">
+                        <i class="fa-brands fa-whatsapp text-lg"></i>
+                        <span class="hidden sm:inline">واتسئەپ</span>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== SIZE GUIDE MODAL ==================== -->
+    <div id="size-guide-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 sm:p-6" role="dialog" aria-modal="true">
+        <div onclick="closeSizeGuide()" class="fixed inset-0 bg-charcoal/65 backdrop-blur-sm"></div>
+
+        <div class="relative z-10 bg-white w-full max-w-3xl rounded-3xl shadow-2xl border border-sand overflow-hidden max-h-[90vh] flex flex-col animate-fade-in">
+            <div class="p-5 border-b border-sand flex items-center justify-between bg-cream/60">
+                <div class="flex items-center gap-2.5">
+                    <i class="fa-solid fa-ruler text-emeraldAccent text-lg"></i>
+                    <h3 class="font-extrabold text-lg text-charcoal">خشتەی قەبارەکان (Size Guide)</h3>
+                </div>
+                <button onclick="closeSizeGuide()" class="w-9 h-9 rounded-full bg-white hover:bg-sand text-charcoal flex items-center justify-center border border-sand transition" aria-label="داخستن">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <div class="flex items-center gap-2 p-4 border-b border-sand bg-white">
+                <button onclick="switchSizeTab('men')" data-size-tab="men" class="size-tab-btn flex-1 py-2.5 rounded-xl text-sm font-bold transition bg-emeraldAccent text-white">
+                    پیاوان
+                </button>
+                <button onclick="switchSizeTab('women')" data-size-tab="women" class="size-tab-btn flex-1 py-2.5 rounded-xl text-sm font-semibold transition bg-cream text-charcoal border border-sand hover:border-emeraldAccent">
+                    ئافرەتان
+                </button>
+                <button onclick="switchSizeTab('kids')" data-size-tab="kids" class="size-tab-btn flex-1 py-2.5 rounded-xl text-sm font-semibold transition bg-cream text-charcoal border border-sand hover:border-emeraldAccent">
+                    منداڵان
+                </button>
+            </div>
+
+            <div id="size-guide-content" class="p-5 overflow-y-auto space-y-6 text-sm">
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== SLIDE-OVER SHOPPING CART DRAWER ==================== -->
+    <div id="cart-overlay" onclick="toggleCart(false)" class="fixed inset-0 z-50 bg-charcoal/50 backdrop-blur-xs hidden opacity-0 transition-opacity duration-300"></div>
+
+    <aside id="cart-drawer" class="cart-drawer fixed top-0 left-0 bottom-0 z-50 w-full max-w-md bg-white shadow-2xl flex flex-col">
+        <div class="p-5 border-b border-sand flex items-center justify-between">
+            <div class="flex items-center gap-2.5">
+                <i class="fa-solid fa-bag-shopping text-emeraldAccent text-lg"></i>
+                <h3 class="font-extrabold text-lg text-charcoal">سەبەتەی کڕین</h3>
+                <span id="drawer-cart-count" class="bg-emeraldAccent/10 text-emeraldAccent text-xs font-bold px-2.5 py-0.5 rounded-full">0</span>
+            </div>
+            <button onclick="toggleCart(false)" class="w-9 h-9 rounded-full bg-cream hover:bg-sand text-charcoal flex items-center justify-center transition" aria-label="داخستنی سەبەتە">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+        </div>
+
+        <div id="cart-items-container" class="flex-1 overflow-y-auto p-5 space-y-3">
+        </div>
+
+        <div class="border-t border-sand bg-cream/60 p-5 space-y-4">
+            <div class="flex items-center justify-between">
+                <span class="text-sm font-semibold text-muted">کۆی گشتی:</span>
+                <span id="cart-total" class="text-xl font-extrabold text-charcoal">0 د.ع</span>
+            </div>
+
+            <p class="text-xs text-muted">نرخی گەیاندن (٤٠٠٠ بۆ کوردستان، ٥٠٠٠ بۆ شارەکانی تر) لە کۆی گشتی دانەنراوە.</p>
+            <form id="order-form" onsubmit="sendWhatsAppOrder(event)" class="space-y-2.5">
+                <input type="text" id="cust-name" required placeholder="ناوی تەواو" class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-sand text-sm focus:outline-none focus:border-emeraldAccent">
+                <input type="text" id="cust-address" required placeholder="شار و ناونیشان" class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-sand text-sm focus:outline-none focus:border-emeraldAccent">
+                <input type="tel" id="cust-phone" required placeholder="ژمارەی مۆبایل (نموونە: 07501234567)" class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-sand text-sm focus:outline-none focus:border-emeraldAccent text-right" dir="ltr">
+
+                <button type="submit" id="whatsapp-order-btn" disabled class="w-full py-3.5 rounded-xl bg-[#25D366] hover:bg-[#1EBE5D] disabled:bg-sand disabled:text-muted disabled:cursor-not-allowed text-white font-bold text-sm flex items-center justify-center gap-2 shadow-md transition active:scale-95">
+                    <i class="fa-brands fa-whatsapp text-lg"></i>
+                    داواکردن لەڕێگەی واتسئەپ
+                </button>
+            </form>
+        </div>
+    </aside>
+
+
+    <!-- ==================== ADMIN MODAL (ADD / MANAGE PRODUCTS) ==================== -->
+    <div id="admin-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 sm:p-6" role="dialog" aria-modal="true">
+        <div onclick="closeAdminModal()" class="fixed inset-0 bg-charcoal/65 backdrop-blur-sm"></div>
+
+        <div class="relative z-10 bg-white w-full max-w-2xl rounded-3xl shadow-2xl border border-sand overflow-hidden max-h-[92vh] flex flex-col animate-fade-in">
+            <div class="p-5 border-b border-sand flex items-center justify-between bg-cream/60">
+                <div class="flex items-center gap-2.5">
+                    <i class="fa-solid fa-user-shield text-emeraldAccent text-lg"></i>
+                    <h3 class="font-extrabold text-lg text-charcoal">بەشی ئەدمین — زیادکردنی کاڵا</h3>
+                </div>
+                <button onclick="closeAdminModal()" class="w-9 h-9 rounded-full bg-white hover:bg-sand text-charcoal flex items-center justify-center border border-sand transition" aria-label="داخستن">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <!-- Admin Login Gate (Firebase Authentication) -->
+            <div id="admin-login-panel" class="p-6 space-y-4">
+                <p class="text-sm text-muted leading-relaxed">
+                    ئەم بەشە تەنها بۆ بەڕێوەبەر (ئەدمین)ـە. بە ئیمەیڵ و پاسۆردی Firebase Authentication بچۆ ژوورەوە.
+                </p>
+                <form onsubmit="unlockAdmin(event)" class="space-y-3">
+                    <input type="email" id="admin-email-input" required placeholder="ئیمەیڵ" class="w-full px-4 py-3 rounded-xl bg-cream border border-sand text-sm focus:outline-none focus:border-emeraldAccent text-left" dir="ltr">
+                    <input type="password" id="admin-pass-input" required placeholder="پاسۆردی ئەدمین بنووسە..." class="w-full px-4 py-3 rounded-xl bg-cream border border-sand text-sm focus:outline-none focus:border-emeraldAccent">
+                    <p id="admin-login-error" class="text-xs text-red-600 font-semibold hidden">ئیمەیڵ یان پاسۆرد هەڵەیە، یان هەژمارەکە ڕێگەپێدراو نییە.</p>
+                    <button type="submit" class="w-full py-3 rounded-xl bg-emeraldAccent hover:bg-emeraldHover text-white font-bold text-sm transition active:scale-95">
+                        چوونە ژوورەوە
+                    </button>
+                </form>
+            </div>
+
+            <!-- Admin Add Product Form -->
+            <div id="admin-dashboard-panel" class="hidden p-5 sm:p-6 overflow-y-auto space-y-5">
+                <div class="flex flex-wrap items-center justify-between gap-2 bg-cream p-3.5 rounded-2xl border border-sand text-xs">
+                    <span class="font-bold text-emeraldAccent">
+                        <i class="fa-solid fa-shield-check ml-1"></i>
+                        Firebase Auth + Firestore + Storage (وێنەکان وەک فایل بەرز دەکرێنەوە)
+                    </span>
+                    <div class="flex items-center gap-2">
+                        <button type="button" onclick="exportAdminDataJSON()" class="px-3 py-1.5 rounded-lg bg-white border border-sand hover:border-emeraldAccent font-bold text-charcoal transition">
+                            کۆپیکردنی data.js
+                        </button>
+                        <button type="button" onclick="lockAdmin()" class="px-3 py-1.5 rounded-lg bg-red-50 text-red-600 font-bold hover:bg-red-100 transition">
+                            دەرچوون
+                        </button>
+                    </div>
+                </div>
+
+                <form id="admin-add-form" onsubmit="handleAdminAddProduct(event)" class="space-y-3.5">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-xs font-bold text-charcoal mb-1">جۆر (پیاوان / ژنان / منداڵان)</label>
+                            <select id="admin-gender" onchange="updateAdminNextCodePreview()" class="w-full px-3.5 py-2.5 rounded-xl bg-cream border border-sand text-sm focus:outline-none focus:border-emeraldAccent">
+                                <option value="men">پیاوان (1000000...)</option>
+                                <option value="women">ژنان / ئافرەتان (2000000...)</option>
+                                <option value="kids">منداڵان (3000000...)</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-charcoal mb-1">کۆدی ئۆتۆماتیکی</label>
+                            <input type="text" id="admin-code-preview" readonly class="w-full px-3.5 py-2.5 rounded-xl bg-sand/60 border border-sand text-sm font-mono font-bold text-emeraldAccent">
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-xs font-bold text-charcoal mb-1">ناوی کاڵا</label>
+                            <input type="text" id="admin-name" required placeholder="نموونە: چاکەتی Nike" class="w-full px-3.5 py-2.5 rounded-xl bg-cream border border-sand text-sm focus:outline-none focus:border-emeraldAccent">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-charcoal mb-1">بەش</label>
+                            <select id="admin-category" onchange="toggleAdminCustomCategory()" class="w-full px-3.5 py-2.5 rounded-xl bg-cream border border-sand text-sm focus:outline-none focus:border-emeraldAccent">
+                                <option value="pants">پانتۆڵ</option>
+                                <option value="hoodie">هودی</option>
+                                <option value="jacket">چاکەت و ژاکەت</option>
+                                <option value="tops">تیشێرت و هودی</option>
+                                <option value="shirt">کراس و تیشێرت</option>
+                                <option value="coat">پاڵتۆ و ژاکەت</option>
+                                <option value="shoes">پێڵاو</option>
+                                <option value="dress">عەزی و ستایل</option>
+                                <option value="suit">قاتی فەرمی</option>
+                                <option value="tracksuit">تراکسووت و وەرزشی</option>
+                                <option value="shorts">شۆرت</option>
+                                <option value="accessories">ئێکسسوارات و جانتا</option>
+                                <option value="custom">جۆری تر (خۆت بینووسە)...</option>
+                            </select>
+                            <input type="text" id="admin-custom-category" placeholder="ناوی جۆری نوێ بنووسە..." class="hidden mt-2 w-full px-3.5 py-2.5 rounded-xl bg-white border border-sand text-sm focus:outline-none focus:border-emeraldAccent">
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-xs font-bold text-charcoal mb-1">نرخ (د.ع)</label>
+                            <input type="number" id="admin-price" required min="1000" step="500" placeholder="25000" class="w-full px-3.5 py-2.5 rounded-xl bg-cream border border-sand text-sm focus:outline-none focus:border-emeraldAccent">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-charcoal mb-1">قەبارە</label>
+                            <input type="text" id="admin-size" required placeholder="L, XL, 42..." class="w-full px-3.5 py-2.5 rounded-xl bg-cream border border-sand text-sm focus:outline-none focus:border-emeraldAccent">
+                        </div>
+                    </div>
+
+                    <div class="space-y-2.5 bg-cream/70 p-3.5 rounded-2xl border border-sand">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <label class="block text-xs font-bold text-charcoal">وێنەکانی کاڵا (لە مۆبایل، کۆمپیتەر یان بەستەر)</label>
+                            <div class="flex items-center gap-2">
+                                <label for="admin-gallery-input" class="cursor-pointer px-3 py-1.5 rounded-lg bg-emeraldAccent hover:bg-emeraldHover text-white text-xs font-bold transition flex items-center gap-1.5">
+                                    <i class="fa-solid fa-images"></i>
+                                    هەڵبژاردنی گەلەری / فایل
+                                </label>
+                                <button type="button" onclick="clearAdminSelectedImages()" class="px-2.5 py-1.5 rounded-lg bg-white border border-sand hover:border-red-400 text-red-600 text-xs font-bold transition">
+                                    پاککردنەوە
+                                </button>
+                            </div>
+                        </div>
+                        <input type="file" id="admin-gallery-input" accept="image/*" multiple onchange="handleAdminFilesSelected(event)" class="hidden">
+                        <input type="text" id="admin-images" placeholder="یان بەستەری وێنەکان بە کۆما بنووسە: https://.../img1.jpg, https://.../img2.jpg" class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-sand text-sm focus:outline-none focus:border-emeraldAccent">
+                        <div id="admin-image-previews" class="grid grid-cols-3 sm:grid-cols-4 gap-2 pt-1"></div>
+                        <p class="text-[11px] text-muted">وێنەکان قەبارەیان ڕێک دەخرێت و لە Firebase Storage (یان CDN) پاشەکەوت دەکرێن، و لە Firestore تەنها بەستەرەکەیان دەپارێزرێت.</p>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-bold text-charcoal mb-1">وردەکاری و وەسفی کاڵا</label>
+                        <textarea id="admin-description" rows="3" required placeholder="وردەکاری کوالیتی، ڕەنگ، دۆخی کاڵا..." class="w-full px-3.5 py-2.5 rounded-xl bg-cream border border-sand text-sm focus:outline-none focus:border-emeraldAccent"></textarea>
+                    </div>
+
+                    <button type="submit" class="w-full py-3.5 rounded-xl bg-emeraldAccent hover:bg-emeraldHover text-white font-bold text-sm shadow-md transition active:scale-95">
+                        <i class="fa-solid fa-plus ml-1"></i>
+                        پاشەکەوتکردن و زیادکردنی کاڵا
+                    </button>
+                </form>
+
+                <!-- List of Admin-added products -->
+                <div class="pt-4 border-t border-sand space-y-2.5">
+                    <h4 class="text-xs font-bold text-muted">هەموو کاڵاکان (دەتوانیت هەر کاڵایەک بسڕیتەوە):</h4>
+                    <div id="admin-custom-products-list" class="space-y-2"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== TOAST NOTIFICATION ==================== -->
+    <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 bg-charcoal text-white px-5 py-3 rounded-full shadow-xl text-sm font-semibold flex items-center gap-2 opacity-0 pointer-events-none translate-y-4 transition-all duration-300">
+        <i class="fa-solid fa-circle-check text-[#25D366]"></i>
+        <span id="toast-message">زیادکرا بۆ سەبەتە</span>
+    </div>
+
+    <!-- Firebase SDKs (Compat) for Auth, Firestore & Storage Real-time Sync -->
+    <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-storage-compat.js"></script>
+
+    <!-- JavaScript Files -->
+    <script src="data.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>

@@ -1,5 +1,7 @@
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const safeUrl = u => /^(https:\/\/|data:image\/)/i.test(String(u || '')) ? esc(u) : '';
+// Must match the verified administrator email in firestore.rules and storage.rules.
+const ADMIN_EMAIL = 'hawkarabdulla2000@gmail.com';
 const catAlias = { coat: 'jacket', hoodie: 'tops', shirt: 'tops' };
 const catKey = c => catAlias[c] || c;
 document.addEventListener('error', e => {
@@ -20,7 +22,6 @@ const firebaseConfig = {
 
 let db = null;
 let auth = null;
-let storage = null;
 let currentAdminUser = null;
 const defaultProductsBackup = products.slice();
 
@@ -29,9 +30,6 @@ try {
         firebase.initializeApp(firebaseConfig);
         db = firebase.firestore();
         auth = firebase.auth();
-        if (typeof firebase.storage === 'function') {
-            storage = firebase.storage();
-        }
     }
 } catch (e) {
     console.error("Firebase init error:", e);
@@ -79,6 +77,7 @@ function initFirebaseRealtimeSync() {
 let currentFilter = 'all';
 let currentGender = 'all';
 let currentSearch = '';
+let currentProductSort = 'newest';
 const CART_STORAGE_KEY = 'hawkar_bales_cart_v1';
 let cart = loadCartFromStorage();
 let activeModalProduct = null;
@@ -109,14 +108,16 @@ function saveCartToStorage() {
 
 // Direct WhatsApp URL for a single product
 function getSingleProductWhatsAppUrl(product) {
-    const text = [
-        `سڵاو، دەمەوێت ئەم کاڵایە لە *جل و بەرگی بالەی هاوکار* داوا بکەم:`,
+    const t = text => window.translateUIString ? window.translateUIString(text, window.currentLanguage || 'ku') : text;
+    const lines = [
+        t(`سڵاو، دەمەوێت ئەم کاڵایە لە *جل و بەرگی بالەی هاوکار* داوا بکەم:`),
         ``,
-        `🏷️ کۆدی کاڵا: ${product.code || product.id}`,
-        `🛍️ ناوی کاڵا: ${product.name}`,
-        `📏 قەبارە: ${product.size}`,
-        `💰 نرخ: ${formatIQD(product.price)}`
-    ].join('\n');
+        `🏷️ ${t('کۆدی کاڵا:')} ${product.code || product.id}`,
+        `🛍️ ${t('ناوی کاڵا:')} ${product.name}`,
+        `📏 ${t('قەبارە:')} ${product.size}`,
+        `💰 ${t('نرخ:')} ${formatIQD(product.price)}`
+    ];
+    const text = lines.join('\n');
     return `https://wa.me/${businessPhone}?text=${encodeURIComponent(text)}`;
 }
 
@@ -135,7 +136,8 @@ function handleImgError(imgEl, labelText = 'جل و بەرگی بالەی هاو
 
 // Format IQD Price
 function formatIQD(amount) {
-    return amount.toLocaleString('en-US') + ' د.ع';
+    const currencyLabel = window.currentLanguage === 'en' ? 'IQD' : 'د.ع';
+    return amount.toLocaleString('en-US') + ' ' + currencyLabel;
 }
 
 // Toggle Mobile Menu
@@ -149,6 +151,7 @@ function filterProducts(category) {
     currentFilter = category;
     document.querySelectorAll('.filter-btn').forEach(btn => {
         const isActive = btn.dataset.filter === category;
+        btn.setAttribute('aria-pressed', isActive ? 'true' : 'false');
         btn.className = isActive
             ? 'filter-btn px-4 py-2 rounded-full text-sm font-bold transition bg-emeraldAccent text-white shadow-sm'
             : 'filter-btn px-4 py-2 rounded-full text-sm font-semibold transition bg-white text-charcoal border border-sand hover:border-emeraldAccent';
@@ -184,16 +187,24 @@ function clearSearch() {
     handleSearch('');
 }
 
+function handleProductSort(value) {
+    currentProductSort = value || 'newest';
+    renderProducts();
+}
+
 function renderCategoryFilters() {
     const first = document.querySelector('.filter-btn');
     if (!first) return;
     const wrap = first.parentElement;
     const guide = wrap.querySelector('button:not(.filter-btn)');
-    const cats = [...new Set(products.filter(p => p.status !== 'sold').map(p => catKey(p.category)))];
+    const fixedCats = ['shoes', 'jacket', 'tops', 'pants'];
+    const availableCats = [...new Set(products.filter(p => p.status !== 'sold').map(p => catKey(p.category)))];
+    const cats = [...fixedCats, ...availableCats.filter(c => !fixedCats.includes(c))];
     wrap.querySelectorAll('.filter-btn').forEach(b => b.remove());
     ['all', ...cats].forEach(c => {
         const b = document.createElement('button');
         b.type = 'button'; b.dataset.filter = c;
+        b.className = 'filter-btn';
         b.textContent = c === 'all' ? 'هەمووی' : (categoryLabels[c] || c);
         b.addEventListener('click', () => filterProducts(c));
         wrap.insertBefore(b, guide);
@@ -210,11 +221,21 @@ function renderProducts() {
         const matchGender = currentGender === 'all' || p.gender === currentGender;
         const matchSearch = !currentSearch ||
             String(p.code || p.id).toLowerCase().includes(currentSearch) ||
-            p.name.toLowerCase().includes(currentSearch) ||
-            p.size.toLowerCase().includes(currentSearch) ||
+            String(p.name || '').toLowerCase().includes(currentSearch) ||
+            String(p.size || '').toLowerCase().includes(currentSearch) ||
             (categoryLabels[p.category] || '').toLowerCase().includes(currentSearch) ||
             (genderLabels[p.gender] || '').toLowerCase().includes(currentSearch);
         return matchCategory && matchGender && matchSearch;
+    });
+
+    filtered.sort((a, b) => {
+        if (currentProductSort === 'price-asc') return Number(a.price || 0) - Number(b.price || 0);
+        if (currentProductSort === 'price-desc') return Number(b.price || 0) - Number(a.price || 0);
+        const createdA = Number(a.createdAt) || 0;
+        const createdB = Number(b.createdAt) || 0;
+        // Products with a recorded creation time rank ahead of legacy products;
+        // ties/legacy items retain their current order instead of using product codes.
+        return createdB - createdA;
     });
 
     if (filtered.length === 0) {
@@ -398,7 +419,8 @@ function addToCart(productId) {
     saveCartToStorage();
     renderProducts();
     renderCart();
-    showToast(`"${product.name}" زیادکرا بۆ سەبەتە`);
+    const addedText = window.translateUIString ? window.translateUIString('زیادکرا بۆ سەبەتە', window.currentLanguage || 'ku') : 'زیادکرا بۆ سەبەتە';
+    showToast(`"${product.name}" ${addedText}`, true);
 }
 
 function removeFromCart(productId) {
@@ -411,9 +433,22 @@ function removeFromCart(productId) {
     }
 }
 
+function getDeliveryRate() {
+    const zone = document.getElementById('delivery-zone')?.value || 'kurdistan';
+    return zone === 'kurdistan' ? 4000 : 10000;
+}
+
+function getDeliveryCost(subtotal) {
+    const isKurdistan = (document.getElementById('delivery-zone')?.value || 'kurdistan') === 'kurdistan';
+    if (isKurdistan && subtotal > 59000) return 0;
+    return getDeliveryRate();
+}
+
 function renderCart() {
     const container = document.getElementById('cart-items-container');
     const totalEl = document.getElementById('cart-total');
+    const subtotalEl = document.getElementById('cart-subtotal');
+    const deliveryEl = document.getElementById('cart-delivery');
     const countBadge = document.getElementById('cart-count');
     const drawerCount = document.getElementById('drawer-cart-count');
     const orderBtn = document.getElementById('whatsapp-order-btn');
@@ -431,7 +466,9 @@ function renderCart() {
                 <p class="text-xs max-w-[220px]">کاڵای دڵخوازت هەڵبژێرە و زیادی بکە بۆ سەبەتە.</p>
             </div>
         `;
-        totalEl.textContent = '0 د.ع';
+        totalEl.textContent = formatIQD(0);
+        if (subtotalEl) subtotalEl.textContent = formatIQD(0);
+        if (deliveryEl) deliveryEl.textContent = formatIQD(0);
         orderBtn.disabled = true;
         return;
     }
@@ -450,7 +487,11 @@ function renderCart() {
         </div>
     `).join('');
 
-    const total = cart.reduce((sum, item) => sum + item.price, 0);
+    const subtotal = cart.reduce((sum, item) => sum + item.price, 0);
+    const delivery = getDeliveryCost(subtotal);
+    const total = subtotal + delivery;
+    if (subtotalEl) subtotalEl.textContent = formatIQD(subtotal);
+    if (deliveryEl) deliveryEl.textContent = formatIQD(delivery);
     totalEl.textContent = formatIQD(total);
     orderBtn.disabled = false;
 }
@@ -483,23 +524,37 @@ function sendWhatsAppOrder(e) {
     const name = document.getElementById('cust-name').value.trim();
     const address = document.getElementById('cust-address').value.trim();
     const phone = document.getElementById('cust-phone').value.trim();
+    const zoneSelect = document.getElementById('delivery-zone');
+    const zoneName = zoneSelect.options[zoneSelect.selectedIndex].text;
+    const deliveryRate = getDeliveryRate();
+    const subtotal = cart.reduce((sum, item) => sum + item.price, 0);
+    const delivery = getDeliveryCost(subtotal);
+    const freeKurdistanDelivery = zoneSelect.value === 'kurdistan' && subtotal > 59000;
+    const total = subtotal + delivery;
 
+    const t = text => window.translateUIString ? window.translateUIString(text, window.currentLanguage || 'ku') : text;
     let lines = [
-        `سڵاو، داواکارییەکی نوێ لە *جل و بەرگی بالەی هاوکار*:`,
+        t(`سڵاو، داواکارییەکی نوێ لە *جل و بەرگی بالەی هاوکار*:`),
         ``,
-        `👤 ناو: ${name}`,
-        `📍 ناونیشان: ${address}`,
-        `📞 مۆبایل: ${phone}`,
+        `👤 ${t('ناو:')} ${name}`,
+        `📍 ${t('ناونیشان:')} ${address}`,
+        `📞 ${t('مۆبایل:')} ${phone}`,
+        `🚚 ${t('ناوچەی گەیاندن:')} ${zoneName}`,
         ``,
-        `🛍️ کاڵاکان (تاک دانە):`
+        `🛍️ ${t('کاڵاکان')} (${t('تاک دانە')}, ${t('ژمارە')}: ${cart.length}):`
     ];
 
     cart.forEach((item, idx) => {
-        lines.push(`${idx + 1}. [#${item.code || item.id}] ${item.name} — قەبارە: ${item.size} — ${formatIQD(item.price)}`);
+        lines.push(`${idx + 1}. [#${item.code || item.id}] ${item.name} — ${t('قەبارە:')} ${item.size} — ${formatIQD(item.price)}`);
     });
 
-    const total = cart.reduce((sum, item) => sum + item.price, 0);
-    lines.push(``, `💰 کۆی گشتی: *${formatIQD(total)}*`);
+    lines.push(
+        ``,
+        `🧾 ${t('کۆی نرخی کاڵاکان:')} ${formatIQD(subtotal)}`,
+        `📦 ${t('کرێی گەیاندن بۆ هەموو ئۆردەرەکە:')} ${delivery === 0 ? t('خۆڕایی') : formatIQD(delivery)}`,
+        ...(freeKurdistanDelivery ? [t('🎉 گەیاندن بۆ کوردستان خۆڕاییە چونکە کۆی کاڵاکان زیاتر لە 59,000 د.عە.')] : []),
+        `💰 ${t('کۆی گشتی لەگەڵ گەیاندن:')} *${formatIQD(total)}*`
+    );
 
     const url = `https://wa.me/${businessPhone}?text=${encodeURIComponent(lines.join('\n'))}`;
     window.open(url, '_blank', 'noopener,noreferrer');
@@ -641,9 +696,11 @@ function switchSizeTab(group) {
 }
 
 let toastTimeout;
-function showToast(message) {
+function showToast(message, preserveCatalogText = false) {
     const toast = document.getElementById('toast');
     const msgEl = document.getElementById('toast-message');
+    if (preserveCatalogText) msgEl.dataset.i18nPreserve = 'true';
+    else delete msgEl.dataset.i18nPreserve;
     msgEl.textContent = message;
 
     toast.classList.remove('opacity-0', 'translate-y-4', 'pointer-events-none');
@@ -670,9 +727,16 @@ let isAdminUnlocked = false;
 function initFirebaseAuthListener() {
     if (!auth) return;
     auth.onAuthStateChanged((user) => {
-        currentAdminUser = user || null;
-        isAdminUnlocked = Boolean(user);
+        const isMatchingAdmin = Boolean(
+            user && user.email && user.email.toLowerCase() === ADMIN_EMAIL.toLowerCase()
+        );
+        const isAuthorizedAdmin = Boolean(isMatchingAdmin && user.emailVerified);
+        currentAdminUser = isAuthorizedAdmin ? user : null;
+        isAdminUnlocked = isAuthorizedAdmin;
         refreshAdminPanels();
+        if (user && !isMatchingAdmin) {
+            auth.signOut().catch((err) => console.error("Unauthorized sign-out error:", err));
+        }
     });
 }
 
@@ -689,7 +753,13 @@ function loadCustomProducts() {
 
 function saveCustomProducts(list) {
     try {
-        localStorage.setItem(ADMIN_PRODUCTS_KEY, JSON.stringify(list));
+        const localSafeList = list.map(product => ({
+            ...product,
+            images: Array.isArray(product.images)
+                ? product.images.filter(src => !/^data:image\//i.test(String(src)))
+                : product.images
+        }));
+        localStorage.setItem(ADMIN_PRODUCTS_KEY, JSON.stringify(localSafeList));
     } catch (e) {}
 }
 
@@ -759,7 +829,18 @@ async function unlockAdmin(e) {
         return;
     }
     try {
-        await auth.signInWithEmailAndPassword(email, pass);
+        const credential = await auth.signInWithEmailAndPassword(email, pass);
+        if (!credential.user.email || credential.user.email.toLowerCase() !== ADMIN_EMAIL.toLowerCase()) {
+            await auth.signOut();
+            throw new Error('unauthorized-admin-email');
+        }
+        if (!credential.user.emailVerified) {
+            await credential.user.sendEmailVerification();
+            await auth.signOut();
+            errEl.textContent = 'نامەی پشتڕاستکردنەوە بۆ ئیمەیڵەکەت نێردرا؛ تکایە لینکەکە بکەرەوە و پاشان دووبارە بچۆ ژوورەوە.';
+            errEl.classList.remove('hidden');
+            return;
+        }
         errEl.classList.add('hidden');
         document.getElementById('admin-pass-input').value = '';
         isAdminUnlocked = true;
@@ -804,6 +885,18 @@ function updateAdminNextCodePreview() {
 }
 
 let adminUploadedImages = [];
+const MAX_PRODUCT_IMAGE_DATA_CHARS = 500 * 1024;
+const MAX_PRODUCT_IMAGE_COUNT = 8;
+
+function getAdminImageUrlList() {
+    return (document.getElementById('admin-images')?.value || '')
+        .split(',').map(s => s.trim()).filter(s => /^https:\/\//i.test(s));
+}
+
+function getAdminImagePayloadChars(urlImages = getAdminImageUrlList()) {
+    return adminUploadedImages.reduce((sum, src) => sum + src.length, 0)
+        + urlImages.reduce((sum, src) => sum + src.length, 0);
+}
 
 function compressImageFile(file, maxWidth = 900, quality = 0.78) {
     return new Promise((resolve) => {
@@ -831,14 +924,35 @@ async function handleAdminFilesSelected(e) {
     const files = Array.from(e.target.files || []);
     if (!files.length) return;
     showToast('خەریکی ئامادەکردنی وێنەکانە...');
+    let rejected = 0;
     for (const file of files) {
-        if (!file.type.startsWith('image/')) continue;
-        const dataUrl = await compressImageFile(file);
-        if (dataUrl) adminUploadedImages.push(dataUrl);
+        if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type)) {
+            rejected++;
+            continue;
+        }
+        if (adminUploadedImages.length + getAdminImageUrlList().length >= MAX_PRODUCT_IMAGE_COUNT) {
+            rejected += files.length - files.indexOf(file);
+            break;
+        }
+        let dataUrl = await compressImageFile(file, 900, 0.72);
+        let remaining = MAX_PRODUCT_IMAGE_DATA_CHARS - getAdminImagePayloadChars();
+        if (dataUrl && dataUrl.length > remaining) {
+            dataUrl = await compressImageFile(file, 720, 0.56);
+            remaining = MAX_PRODUCT_IMAGE_DATA_CHARS - getAdminImagePayloadChars();
+        }
+        if (dataUrl && dataUrl.length > remaining) {
+            dataUrl = await compressImageFile(file, 600, 0.44);
+            remaining = MAX_PRODUCT_IMAGE_DATA_CHARS - getAdminImagePayloadChars();
+        }
+        if (dataUrl && dataUrl.length <= remaining) adminUploadedImages.push(dataUrl);
+        else rejected++;
     }
     e.target.value = '';
     renderAdminImagePreviews();
-    showToast(`${adminUploadedImages.length} وێنە هەڵبژێردرا`);
+    const totalKb = Math.ceil(getAdminImagePayloadChars() / 1024);
+    showToast(rejected
+        ? `${adminUploadedImages.length} وێنە هەڵبژێردرا؛ ${rejected} وێنە بەهۆی جۆر یان سنووری 500KB وەرنەگیرا`
+        : `${adminUploadedImages.length} وێنە هەڵبژێردرا (${totalKb}KB)`);
 }
 
 function removeAdminUploadedImage(idx) {
@@ -872,13 +986,6 @@ function renderAdminImagePreviews() {
     `).join('');
 }
 
-async function uploadDataUrlToStorage(dataUrl, path) {
-    if (!storage) return null;
-    const ref = storage.ref().child(path);
-    await ref.putString(dataUrl, 'data_url');
-    return await ref.getDownloadURL();
-}
-
 async function handleAdminAddProduct(e) {
     e.preventDefault();
     const gender = document.getElementById('admin-gender').value;
@@ -902,30 +1009,21 @@ async function handleAdminAddProduct(e) {
         .map(s => s.trim())
         .filter(s => /^https:\/\//i.test(s));
 
-    const rawImages = [...adminUploadedImages, ...urlImages];
-    if (rawImages.length === 0) {
-        showToast('تکایە لانیکەم یەک وێنە لە گەلەری هەڵبژێرە یان بەستەر بنووسە');
+    const images = [...adminUploadedImages, ...urlImages];
+    if (images.length > MAX_PRODUCT_IMAGE_COUNT) {
+        showToast('زۆرترین ژمارەی وێنە بۆ هەر کاڵایەک 8 وێنەیە');
+        return;
+    }
+    if (images.length === 0) {
+        showToast('تکایە وێنە لە فایل هەڵبژێرە یان بەستەری HTTPS بنووسە');
+        return;
+    }
+    if (getAdminImagePayloadChars(urlImages) > MAX_PRODUCT_IMAGE_DATA_CHARS) {
+        showToast('کۆی قەبارەی وێنەکان بۆ هەر کاڵایەک نابێت لە 500KB زیاتر بێت');
         return;
     }
 
     const code = typeof generateNextProductCode === 'function' ? generateNextProductCode(gender) : String(Date.now());
-    const images = [];
-
-    for (let i = 0; i < rawImages.length; i++) {
-        const img = rawImages[i];
-        if (typeof img === 'string' && img.startsWith('data:image/') && storage) {
-            try {
-                const uploadedUrl = await uploadDataUrlToStorage(img, `products/${code}_${Date.now()}_${i}.jpg`);
-                if (uploadedUrl) {
-                    images.push(uploadedUrl);
-                    continue;
-                }
-            } catch (err) {
-                console.warn("Storage upload fallback to compressed data URL:", err);
-            }
-        }
-        images.push(img);
-    }
 
     const newProduct = {
         id: Number(code),
@@ -938,6 +1036,7 @@ async function handleAdminAddProduct(e) {
         size,
         description,
         images,
+        createdAt: Date.now(),
         status: 'available',
         _adminCustom: true
     };
@@ -1025,6 +1124,9 @@ function renderAdminCustomList() {
                 ${isSold ? '<span class="mr-2 inline-block px-2 py-0.5 rounded bg-amber-100 text-amber-800 font-bold">فرۆشراوە</span>' : '<span class="mr-2 inline-block px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 font-bold">بەردەستە</span>'}
             </div>
             <div class="flex items-center gap-2 shrink-0">
+                <button type="button" onclick="downloadProductImageForTelegram(${p.id})" ${Array.isArray(p.images) && p.images.length ? '' : 'disabled'} class="px-3 py-1.5 rounded-lg bg-sky-50 text-sky-700 font-bold hover:bg-sky-100 disabled:opacity-40 disabled:cursor-not-allowed transition" title="وێنە دابگرە بۆ هاوپێچکردن لە Telegram">
+                    <i class="fa-solid fa-download ml-1"></i>داگرتنی وێنە
+                </button>
                 <button type="button" onclick="toggleSoldStatusAdmin(${p.id})" class="px-3 py-1.5 rounded-lg ${isSold ? 'bg-emerald-50 text-emerald-700 hover:bg-emerald-100' : 'bg-amber-50 text-amber-700 hover:bg-amber-100'} font-bold transition">
                     ${isSold ? 'بیکە بە بەردەست' : 'فرۆشراوە'}
                 </button>
@@ -1036,6 +1138,41 @@ function renderAdminCustomList() {
     `}).join('');
 }
 
+async function downloadProductImageForTelegram(id) {
+    const product = products.find(p => Number(p.id) === Number(id));
+    const imageSrc = Array.isArray(product?.images)
+        ? product.images.find(src => typeof src === 'string' && (/^data:image\//i.test(src) || /^https:\/\//i.test(src)))
+        : '';
+    if (!imageSrc) {
+        showToast('بۆ ئەم کاڵایە وێنەیەک نییە بۆ داگرتن');
+        return;
+    }
+
+    const filename = `hawkar-product-${String(product.code || product.id).replace(/[^a-zA-Z0-9_-]/g, '')}.jpg`;
+    try {
+        const response = await fetch(imageSrc);
+        if (!response.ok) throw new Error('image-download-failed');
+        const blob = await response.blob();
+        const objectUrl = URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        link.href = objectUrl;
+        link.download = filename;
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+        setTimeout(() => URL.revokeObjectURL(objectUrl), 1500);
+        showToast('وێنەکە داگیرا؛ ئێستا لە Telegram هاوپێچی بکە');
+    } catch (error) {
+        console.warn('Image download failed, opening image instead:', error);
+        const link = document.createElement('a');
+        link.href = imageSrc;
+        link.target = '_blank';
+        link.rel = 'noopener';
+        link.click();
+        showToast('وێنەکە کراوەتەوە؛ لەسەر وێنەکە پەنجە ڕابگرە و پاشەکەوتی بکە');
+    }
+}
+
 function exportAdminDataJSON() {
     const customList = loadCustomProducts();
     const text = JSON.stringify(customList, null, 2);
@@ -1045,6 +1182,18 @@ function exportAdminDataJSON() {
         showToast('کۆپیکردن ئامادەیە');
     }
 }
+
+window.refreshLocalizedUI = function () {
+    renderCategoryFilters();
+    renderCart();
+    if (activeModalProduct) {
+        const price = document.getElementById('modal-price');
+        const size = document.getElementById('modal-size');
+        if (price) price.textContent = formatIQD(activeModalProduct.price);
+        if (size) size.textContent = window.translateUIString ? window.translateUIString(`قەبارە: ${activeModalProduct.size}`, window.currentLanguage || 'ku') : `قەبارە: ${activeModalProduct.size}`;
+    }
+    if (isAdminUnlocked) renderAdminCustomList();
+};
 
 renderCategoryFilters();
 renderCart();
@@ -1070,12 +1219,32 @@ function toggleSoldStatusAdmin(id) {
     if (nextStatus === 'sold') {
         cart = cart.filter(item => Number(item.id) !== idNum);
         saveCartToStorage();
+        openTelegramSoldShare(prod);
     }
 
     renderAdminCustomList();
     renderProducts();
     renderCart();
-    showToast(nextStatus === 'sold' ? 'کاڵاکە وەک فرۆشراو نیشان درا' : 'کاڵاکە گەڕێندرایەوە بۆ بەردەست');
+    showToast(nextStatus === 'sold' ? 'کاڵاکە فرۆشراو نیشان درا؛ لە Telegram channel هەڵبژێرە و Send دابگرە' : 'کاڵاکە گەڕێندرایەوە بۆ بەردەست');
+}
+
+function openTelegramSoldShare(prod) {
+    const imageUrl = Array.isArray(prod.images)
+        ? prod.images.find(src => typeof src === 'string' && /^https:\/\//i.test(src))
+        : '';
+    const code = String(prod.code || prod.id || '');
+    const caption = [
+        'کاڵا فرۆشرا',
+        prod.name ? `کاڵا: ${prod.name}` : '',
+        `کۆد: ${code}`,
+        `نرخ: ${formatIQD(Number(prod.price) || 0)}`,
+        !imageUrl ? 'بەستەری وێنە بۆ ئەم کاڵایە بەردەست نییە.' : ''
+    ].filter(Boolean).join('\n');
+
+    const shareUrl = new URL('https://t.me/share/url');
+    shareUrl.searchParams.set('url', imageUrl || window.location.origin);
+    shareUrl.searchParams.set('text', caption);
+    window.open(shareUrl.toString(), '_blank', 'noopener,noreferrer');
 }
 
 

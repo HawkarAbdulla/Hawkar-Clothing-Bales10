@@ -43,3 +43,62 @@ h1 { line-height:1.5 !important; }
 .text-\[10px\],.text-\[11px\] { font-size:12.5px !important; }
 :focus-visible { outline:3px solid #1F43C4; outline-offset:2px; }
 @media (prefers-reduced-motion: reduce) { *,*::before,*::after { animation:none !important; transition:none !important; } }
+
+
+/* v21 polish: stacked hero headline and distinct category buttons */
+.hero-heading {
+    font-size: clamp(1.25rem, 2.4vw, 1.9rem);
+    line-height: 1.5 !important;
+    white-space: normal;
+}
+.hero-heading .hero-heading-main { display: block; }
+.hero-heading .hero-heading-sub { display: block; margin-top: .1em; font-size: .72em; color: #566472; }
+.category-filter-panel {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 12px;
+    border: 1px solid #D6DCE2;
+    border-radius: 18px;
+    background: rgba(255,255,255,.88);
+    box-shadow: 0 5px 18px rgba(19,32,46,.06);
+}
+.category-filter-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 0 5px;
+    color: #566472;
+    font-size: 12px;
+    font-weight: 800;
+    white-space: nowrap;
+}
+.category-filter-label i { color: #1F43C4; }
+.category-filter-panel .filter-btn {
+    display: inline-flex !important;
+    align-items: center;
+    justify-content: center;
+    margin: 0 !important;
+    padding: 9px 14px !important;
+    border: 1px solid #CBD3DD !important;
+    border-radius: 12px !important;
+    background: #fff !important;
+    color: #13202E !important;
+    box-shadow: 0 1px 3px rgba(19,32,46,.08);
+    font-weight: 700;
+    white-space: nowrap;
+}
+.category-filter-panel .filter-btn[aria-pressed="true"] {
+    border-color: #1F43C4 !important;
+    background: #1F43C4 !important;
+    color: #fff !important;
+    box-shadow: 0 3px 9px rgba(31,67,196,.2);
+}
+.size-guide-button { box-shadow: 0 3px 10px rgba(31,67,196,.08); }
+@media (max-width: 639px) {
+    .hero-heading { white-space: normal; font-size: clamp(1.1rem, 5.4vw, 1.5rem); }
+    .category-filter-panel { width: 100%; align-items: flex-start; }
+    .category-filter-label { width: 100%; }
+    .size-guide-button { width: 100%; }
+}

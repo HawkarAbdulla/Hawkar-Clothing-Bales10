@@ -9,10 +9,10 @@
     <meta property="og:title" content="جل و بەرگی بالەی هاوکار">
     <meta property="og:description" content="براندە جیهانییەکان و مۆدێلی نایاب بە تاک. داواکردن لەڕێگەی واتسئەپ.">
     <meta property="og:type" content="website">
-    <meta property="og:image" content="https://hawkarabdulla.github.io/Hawkar-Clothing-Bales1/logo.png">
-    <meta property="og:url" content="https://hawkarabdulla.github.io/Hawkar-Clothing-Bales1/">
+    <meta property="og:image" content="https://hawkar-bales.web.app/logo.png">
+    <meta property="og:url" content="https://hawkar-bales.web.app/">
     <meta name="twitter:card" content="summary">
-    <link rel="canonical" href="https://hawkarabdulla.github.io/Hawkar-Clothing-Bales1/">
+    <link rel="canonical" href="https://hawkar-bales.web.app/">
     
     <!-- Google Fonts: Vazirmatn & Noto Kufi Arabic for crisp Kurdish typography -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -46,7 +46,7 @@
     </script>
 
     <!-- Custom CSS -->
-    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="style.css?v=22">
 </head>
 <body class="antialiased selection:bg-emeraldAccent selection:text-white">
 
@@ -77,11 +77,16 @@
                     <a href="#shop" onclick="filterGender('women')" class="hover:text-emeraldAccent transition">ئافرەتان</a>
                     <a href="#shop" onclick="filterGender('kids')" class="hover:text-emeraldAccent transition">منداڵان</a>
                     <a href="#faq" class="hover:text-emeraldAccent transition">پرسیار و گەیاندن</a>
-                    <a href="#about" class="hover:text-emeraldAccent transition">دەربارەمان</a>
+                    <a href="#about" class="hover:text-emeraldAccent transition">دەربارە</a>
                 </nav>
 
                 <!-- Cart Button & Mobile Menu -->
                 <div class="flex items-center gap-3">
+                    <select id="language-select" onchange="setSiteLanguage(this.value)" aria-label="زمان / Language" class="max-w-[92px] sm:max-w-none px-2.5 py-2 rounded-full bg-white border border-sand text-[11px] sm:text-xs font-bold text-charcoal shadow-sm focus:outline-none focus:border-emeraldAccent">
+                        <option value="ku">کوردی</option>
+                        <option value="ar">العربية</option>
+                        <option value="en">English</option>
+                    </select>
                     <button id="admin-btn" style="display:none" onclick="openAdminModal()" title="بەشی ئەدمین" class="relative flex items-center gap-1.5 bg-white border border-sand hover:border-emeraldAccent px-2.5 sm:px-3.5 py-2 sm:py-2.5 rounded-full text-xs sm:text-sm font-bold text-charcoal shadow-sm transition active:scale-95 shrink-0">
                         <i class="fa-solid fa-user-shield text-emeraldAccent text-base"></i>
                         <span class="hidden sm:inline">ئەدمین</span>
@@ -107,7 +112,7 @@
             <a href="#shop" onclick="filterGender('women'); toggleMobileMenu();" class="block py-2 hover:text-emeraldAccent">ئافرەتان</a>
             <a href="#shop" onclick="filterGender('kids'); toggleMobileMenu();" class="block py-2 hover:text-emeraldAccent">منداڵان</a>
             <a href="#faq" onclick="toggleMobileMenu()" class="block py-2 hover:text-emeraldAccent">پرسیار و گەیاندن</a>
-            <a href="#about" onclick="toggleMobileMenu()" class="block py-2 hover:text-emeraldAccent">دەربارەمان</a>
+            <a href="#about" onclick="toggleMobileMenu()" class="block py-2 hover:text-emeraldAccent">دەربارە</a>
         </div>
     </header>
 
@@ -120,16 +125,21 @@
                 <div class="lg:col-span-6 space-y-6 text-center lg:text-right">
                     <div class="inline-flex items-center gap-2 bg-emeraldAccent/10 text-emeraldAccent px-4 py-1.5 rounded-full text-xs font-bold">
                         <span class="w-2 h-2 rounded-full bg-emeraldAccent animate-pulse"></span>
-                        کۆلێکشنی نوێ گەیشت
+                        هەموو ڕۆژێک کۆلێکشنی نوێ
                     </div>
                     
-                    <h1 class="text-3xl sm:text-4xl lg:text-5xl font-extrabold text-charcoal leading-[1.35]">
-                        جل و بەرگی بالەی هاوکار<br>
-                        کوالیتی زۆر باش بە تاک
+                    <h1 class="hero-heading font-extrabold text-charcoal">
+                        <span class="hero-heading-main">جل و بەرگی بالەی هاوکار</span>
+                        <span class="hero-heading-sub">کوالیتی زۆر باش بە تاک</span>
                     </h1>
                     
                     <p class="text-muted text-base sm:text-lg leading-relaxed max-w-xl mx-auto lg:mx-0">
                         هەڵبژێردراوترین براندە جیهانییەکان و مۆدێلی نایاب و تایبەت بە نرخێکی گونجاو. لە هەر مۆدێلێک <strong class="text-charcoal font-bold">تەنها دانەیەک</strong> بەردەستە و دووبارە نابێتەوە.
+                    </p>
+
+                    <p class="inline-flex items-center gap-2 bg-white border border-sand rounded-xl px-4 py-2 text-sm font-bold text-emeraldAccent">
+                        <i class="fa-solid fa-truck-fast"></i>
+                        <span>گەیاندنی خۆڕایی لە کوردستان بۆ کڕینی سەرووی 59,000 د.ع</span>
                     </p>
                     
                     <div class="flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-3 pt-2">
@@ -178,24 +188,19 @@
                 <p class="text-muted text-sm mt-2">کلیک لەسەر هەر کاڵایەک بکە بۆ بینینی وێنەی زیاتر و وردەکارییەکان.</p>
             </div>
 
-            <!-- Category Filter Tabs + Size Guide Button -->
-            <div class="flex flex-wrap items-center gap-2">
-                <button onclick="filterProducts('all')" data-filter="all" class="filter-btn px-4 py-2 rounded-full text-sm font-bold transition bg-emeraldAccent text-white shadow-sm">
-                    هەمووی
-                </button>
-                <button onclick="filterProducts('jacket')" data-filter="jacket" class="filter-btn px-4 py-2 rounded-full text-sm font-semibold transition bg-white text-charcoal border border-sand hover:border-emeraldAccent">
-                    چاکەت و پالتۆ
-                </button>
-                <button onclick="filterProducts('tops')" data-filter="tops" class="filter-btn px-4 py-2 rounded-full text-sm font-semibold transition bg-white text-charcoal border border-sand hover:border-emeraldAccent">
-                    تیشێرت و هودی
-                </button>
-                <button onclick="filterProducts('pants')" data-filter="pants" class="filter-btn px-4 py-2 rounded-full text-sm font-semibold transition bg-white text-charcoal border border-sand hover:border-emeraldAccent">
-                    پانتۆڵ
-                </button>
-                <button onclick="filterProducts('shoes')" data-filter="shoes" class="filter-btn px-4 py-2 rounded-full text-sm font-semibold transition bg-white text-charcoal border border-sand hover:border-emeraldAccent">
-                    پێڵاو
-                </button>
-                <button onclick="openSizeGuide()" class="px-4 py-2 rounded-full text-sm font-bold transition bg-white text-emeraldAccent border border-emeraldAccent hover:bg-emeraldAccent hover:text-white flex items-center gap-2">
+            <!-- Separated category filter panel + size guide -->
+            <div class="flex flex-col sm:flex-row sm:items-center gap-3">
+                <div class="category-filter-panel">
+                    <span class="category-filter-label"><i class="fa-solid fa-layer-group"></i> بەشەکان</span>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <button onclick="filterProducts('all')" data-filter="all" class="filter-btn px-4 py-2 rounded-full text-sm font-bold transition bg-emeraldAccent text-white shadow-sm">هەمووی</button>
+                        <button onclick="filterProducts('jacket')" data-filter="jacket" class="filter-btn px-4 py-2 rounded-full text-sm font-semibold transition bg-white text-charcoal border border-sand hover:border-emeraldAccent">چاکەت و پالتۆ</button>
+                        <button onclick="filterProducts('tops')" data-filter="tops" class="filter-btn px-4 py-2 rounded-full text-sm font-semibold transition bg-white text-charcoal border border-sand hover:border-emeraldAccent">تیشێرت و هودی</button>
+                        <button onclick="filterProducts('pants')" data-filter="pants" class="filter-btn px-4 py-2 rounded-full text-sm font-semibold transition bg-white text-charcoal border border-sand hover:border-emeraldAccent">پانتۆڵ</button>
+                        <button onclick="filterProducts('shoes')" data-filter="shoes" class="filter-btn px-4 py-2 rounded-full text-sm font-semibold transition bg-white text-charcoal border border-sand hover:border-emeraldAccent">پێڵاو</button>
+                    </div>
+                </div>
+                <button onclick="openSizeGuide()" class="size-guide-button px-4 py-2.5 rounded-xl text-sm font-bold transition bg-white text-emeraldAccent border border-emeraldAccent hover:bg-emeraldAccent hover:text-white flex items-center justify-center gap-2">
                     <i class="fa-solid fa-ruler"></i>
                     خشتەی قەبارەکان
                 </button>
@@ -239,6 +244,14 @@
                 >
                     <i class="fa-solid fa-xmark"></i>
                 </button>
+            </div>
+            <div class="w-full sm:w-auto flex items-center gap-2">
+                <label for="product-sort" class="text-xs font-bold text-muted whitespace-nowrap">ڕیزکردن بە نرخ:</label>
+                <select id="product-sort" onchange="handleProductSort(this.value)" class="w-full sm:w-56 px-3.5 py-2.5 rounded-full bg-white border border-sand text-sm text-charcoal focus:outline-none focus:border-emeraldAccent shadow-xs">
+                    <option value="newest">نوێترین کاڵا لە سەرەوە</option>
+                    <option value="price-asc">کەمترین نرخ → زۆرترین نرخ</option>
+                    <option value="price-desc">زۆرترین نرخ → کەمترین نرخ</option>
+                </select>
             </div>
         </div>
 
@@ -312,16 +325,17 @@
                             <tr class="hover:bg-cream/50">
                                 <td class="p-3.5 font-bold text-charcoal">هەموو کوردستان (هەولێر، سلێمانی، دهۆک، هەڵەبجە و قەزا و ناحییەکان)</td>
                                 <td class="p-3.5 font-bold text-emeraldAccent">4,000 د.ع</td>
-                                <td class="p-3.5 text-muted">١ تا ٢ ڕۆژ</td>
+                                <td class="p-3.5 text-muted">1 تا 2 ڕۆژ</td>
                             </tr>
                             <tr class="hover:bg-cream/50">
                                 <td class="p-3.5 font-bold text-charcoal">کەرکوک و شارەکانی تری عێراق (بەغدا، موسڵ، بەسڕە...)</td>
-                                <td class="p-3.5 font-bold text-emeraldAccent">5,000 د.ع</td>
-                                <td class="p-3.5 text-muted">٢ تا ٤ ڕۆژ</td>
+                                <td class="p-3.5 font-bold text-emeraldAccent">10,000 د.ع</td>
+                                <td class="p-3.5 text-muted">2 تا 4 ڕۆژ</td>
                             </tr>
                         </tbody>
                     </table>
                 </div>
+                <p class="p-3.5 border-t border-sand text-xs sm:text-sm font-bold text-emeraldAccent">گەیاندنی خۆڕایی لە کوردستان بۆ کڕینی سەرووی 59,000 د.ع</p>
             </div>
 
             <!-- FAQ Accordion -->
@@ -538,14 +552,29 @@
         </div>
 
         <div class="border-t border-sand bg-cream/60 p-5 space-y-4">
-            <div class="flex items-center justify-between">
-                <span class="text-sm font-semibold text-muted">کۆی گشتی:</span>
-                <span id="cart-total" class="text-xl font-extrabold text-charcoal">0 د.ع</span>
+            <div class="space-y-2 border-b border-sand pb-3">
+                <div class="flex items-center justify-between gap-3">
+                    <span class="text-sm font-semibold text-muted">کۆی نرخی کاڵاکان:</span>
+                    <span id="cart-subtotal" class="text-sm font-bold text-charcoal">0 د.ع</span>
+                </div>
+                <div class="flex items-center justify-between gap-3">
+                    <span class="text-sm font-semibold text-muted">کرێی گەیاندن:</span>
+                    <span id="cart-delivery" class="text-sm font-bold text-charcoal">0 د.ع</span>
+                </div>
+                <div class="flex items-center justify-between gap-3 pt-1">
+                    <span class="text-sm font-bold text-charcoal">کۆی گشتی لەگەڵ گەیاندن:</span>
+                    <span id="cart-total" class="text-lg font-extrabold text-emeraldAccent">0 د.ع</span>
+                </div>
             </div>
 
-            <p class="text-xs text-muted">نرخی گەیاندن (٤٠٠٠ بۆ کوردستان، ٥٠٠٠ بۆ شارەکانی تر) لە کۆی گشتی دانەنراوە.</p>
+            <p class="text-xs text-muted">کرێی گەیاندن بەپێی ناوچە جارێک بۆ هەموو ئۆردەرەکە حساب دەکرێت؛ بۆ کوردستان، ئەگەر کۆی کاڵاکان زیاتر لە 59,000 د.ع بێت، گەیاندن خۆڕاییە.</p>
             <form id="order-form" onsubmit="sendWhatsAppOrder(event)" class="space-y-2.5">
                 <input type="text" id="cust-name" required placeholder="ناوی تەواو" class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-sand text-sm focus:outline-none focus:border-emeraldAccent">
+                <label for="delivery-zone" class="block text-xs font-bold text-charcoal">ناوچەی گەیاندن</label>
+                <select id="delivery-zone" onchange="renderCart()" class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-sand text-sm focus:outline-none focus:border-emeraldAccent">
+                    <option value="kurdistan">هەموو کوردستان — 4,000 د.ع بۆ هەر ئۆردەر</option>
+                    <option value="other-iraq">کەرکوک و شارەکانی تری عێراق — 10,000 د.ع بۆ هەر ئۆردەر</option>
+                </select>
                 <input type="text" id="cust-address" required placeholder="شار و ناونیشان" class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-sand text-sm focus:outline-none focus:border-emeraldAccent">
                 <input type="tel" id="cust-phone" required placeholder="ژمارەی مۆبایل (نموونە: 07501234567)" class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-sand text-sm focus:outline-none focus:border-emeraldAccent text-right" dir="ltr">
 
@@ -593,11 +622,11 @@
                 <div class="flex flex-wrap items-center justify-between gap-2 bg-cream p-3.5 rounded-2xl border border-sand text-xs">
                     <span class="font-bold text-emeraldAccent">
                         <i class="fa-solid fa-shield-check ml-1"></i>
-                        Firebase Auth + Firestore + Storage (وێنەکان وەک فایل بەرز دەکرێنەوە)
+                        Firebase Auth + Firestore
                     </span>
                     <div class="flex items-center gap-2">
                         <button type="button" onclick="exportAdminDataJSON()" class="px-3 py-1.5 rounded-lg bg-white border border-sand hover:border-emeraldAccent font-bold text-charcoal transition">
-                            کۆپیکردنی data.js
+                            کۆپیکردنی JSON
                         </button>
                         <button type="button" onclick="lockAdmin()" class="px-3 py-1.5 rounded-lg bg-red-50 text-red-600 font-bold hover:bg-red-100 transition">
                             دەرچوون
@@ -660,21 +689,20 @@
 
                     <div class="space-y-2.5 bg-cream/70 p-3.5 rounded-2xl border border-sand">
                         <div class="flex flex-wrap items-center justify-between gap-2">
-                            <label class="block text-xs font-bold text-charcoal">وێنەکانی کاڵا (لە مۆبایل، کۆمپیتەر یان بەستەر)</label>
-                            <div class="flex items-center gap-2">
-                                <label for="admin-gallery-input" class="cursor-pointer px-3 py-1.5 rounded-lg bg-emeraldAccent hover:bg-emeraldHover text-white text-xs font-bold transition flex items-center gap-1.5">
-                                    <i class="fa-solid fa-images"></i>
-                                    هەڵبژاردنی گەلەری / فایل
-                                </label>
-                                <button type="button" onclick="clearAdminSelectedImages()" class="px-2.5 py-1.5 rounded-lg bg-white border border-sand hover:border-red-400 text-red-600 text-xs font-bold transition">
-                                    پاککردنەوە
-                                </button>
-                            </div>
+                            <label class="block text-xs font-bold text-charcoal">وێنەکانی کاڵا (لە مۆبایل، کۆمپیوتەر یان بەستەر)</label>
+                            <button type="button" onclick="clearAdminSelectedImages()" class="px-2.5 py-1.5 rounded-lg bg-white border border-sand hover:border-red-400 text-red-600 text-xs font-bold transition">
+                                پاککردنەوە
+                            </button>
                         </div>
-                        <input type="file" id="admin-gallery-input" accept="image/*" multiple onchange="handleAdminFilesSelected(event)" class="hidden">
-                        <input type="text" id="admin-images" placeholder="یان بەستەری وێنەکان بە کۆما بنووسە: https://.../img1.jpg, https://.../img2.jpg" class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-sand text-sm focus:outline-none focus:border-emeraldAccent">
+                        <label for="admin-gallery-input" class="cursor-pointer inline-flex items-center gap-2 px-3.5 py-2.5 rounded-xl bg-emeraldAccent hover:bg-emeraldHover text-white text-sm font-bold transition">
+                            <i class="fa-solid fa-images"></i>
+                            هەڵبژاردنی گەلەری / فایل
+                        </label>
+                        <input type="file" id="admin-gallery-input" accept="image/jpeg,image/png,image/webp" multiple onchange="handleAdminFilesSelected(event)" class="hidden">
+                        <p class="text-xs text-muted">یان بەستەری وێنەکان بە کۆما بنووسە: https://.../img1.jpg, https://.../img2.jpg</p>
+                        <input type="text" id="admin-images" placeholder="بەستەری HTTPS ـی وێنەکان" class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-sand text-sm focus:outline-none focus:border-emeraldAccent">
                         <div id="admin-image-previews" class="grid grid-cols-3 sm:grid-cols-4 gap-2 pt-1"></div>
-                        <p class="text-[11px] text-muted">وێنەکان قەبارەیان ڕێک دەخرێت و لە Firebase Storage (یان CDN) پاشەکەوت دەکرێن، و لە Firestore تەنها بەستەرەکەیان دەپارێزرێت.</p>
+                        <p class="text-[11px] text-muted">وێنەکان فشرده‌ دەکرێن و بەبێ Firebase Storage لە Firestore دەپارێزرێن؛ کۆی وێنەی هەر کاڵا زۆرترین 500KB ـە (تا 8 وێنە).</p>
                     </div>
 
                     <div>
@@ -703,14 +731,15 @@
         <span id="toast-message">زیادکرا بۆ سەبەتە</span>
     </div>
 
-    <!-- Firebase SDKs (Compat) for Auth, Firestore & Storage Real-time Sync -->
+    <!-- Firebase SDKs (Compat) for Auth & Firestore Real-time Sync -->
     <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
-    <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-storage-compat.js"></script>
 
     <!-- JavaScript Files -->
-    <script src="data.js"></script>
-    <script src="app.js"></script>
+    <script src="data.js?v=29"></script>
+    <script src="i18n.js?v=29"></script>
+    <script src="app.js?v=29"></script>
+    <!-- v28: creation-time newest sorting; price sorting and product image download. -->
 </body>
 </html>

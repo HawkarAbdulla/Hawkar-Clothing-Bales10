@@ -115,6 +115,8 @@
     });
     Object.assign(dictionaries.en, { "زیادکرا بۆ سەبەتە": "added to cart", "کاڵاکان": "Items", "ژمارە": "count" });
     Object.assign(dictionaries.ar, { "زیادکرا بۆ سەبەتە": "أُضيف إلى السلة", "کاڵاکان": "المنتجات", "ژمارە": "العدد" });
+    Object.assign(dictionaries.en, {"گەیاندنی خۆڕایی لە کوردستان بۆ کڕینی سەرووی 59,000 د.ع": "Free delivery in Kurdistan on orders over 59,000 IQD", "کاڵاکان بار دەکرێن...": "Loading products...", "کاڵاکان بار نەبوون، تکایە پەڕەکە نوێ بکەرەوە.": "Products could not be loaded. Please refresh the page.", "چاوەڕێ بکە تا کاڵاکان بار دەبن": "Please wait until products have loaded", "کۆپیکردنی JSON": "Copy JSON"});
+    Object.assign(dictionaries.ar, {"گەیاندنی خۆڕایی لە کوردستان بۆ کڕینی سەرووی 59,000 د.ع": "توصيل مجاني داخل كوردستان للطلبات التي تزيد على 59,000 د.ع", "کاڵاکان بار دەکرێن...": "جارٍ تحميل المنتجات...", "کاڵاکان بار نەبوون، تکایە پەڕەکە نوێ بکەرەوە.": "تعذر تحميل المنتجات، يرجى تحديث الصفحة.", "چاوەڕێ بکە تا کاڵاکان بار دەبن": "انتظر حتى يتم تحميل المنتجات", "کۆپیکردنی JSON": "نسخ JSON"});
     pairs = Object.fromEntries(Object.entries(dictionaries).map(([lang, map]) => [lang, Object.entries(map).sort((a, b) => b[0].length - a[0].length)]));
 
     function translateText(value, lang) {

@@ -23,7 +23,7 @@ const firebaseConfig = {
 let db = null;
 let auth = null;
 let currentAdminUser = null;
-const defaultProductsBackup = products.slice();
+let productsState = 'loading';
 
 try {
     if (typeof firebase !== 'undefined') {
@@ -36,10 +36,13 @@ try {
 }
 
 function initFirebaseRealtimeSync() {
-    if (!db) return;
+    if (!db) { productsState = 'error'; renderProducts(); return; }
 
-    db.collection("products").onSnapshot((snapshot) => {
-        if (snapshot.empty) { return; }
+    db.collection("products").onSnapshot({ includeMetadataChanges: true }, (snapshot) => {
+        const fromServer = !snapshot.metadata.fromCache;
+        // An empty cache (offline / still connecting) is not an empty store.
+        if (snapshot.empty && !fromServer) return;
+        if (fromServer) productsState = 'ready';
 
         const cloudList = [];
         snapshot.forEach((doc) => {
@@ -60,8 +63,10 @@ function initFirebaseRealtimeSync() {
         let savedIds = [];
         try { savedIds = JSON.parse(localStorage.getItem(CART_STORAGE_KEY)) || []; } catch (e) {}
         const ids = new Set([...cart.map(c => c.id), ...savedIds]);
-        cart = [...ids].map(id => products.find(p => Number(p.id) === Number(id))).filter(p => p && p.status !== 'sold');
-        saveCartToStorage();
+        if (productsState === 'ready') {
+            cart = [...ids].map(id => products.find(p => Number(p.id) === Number(id))).filter(p => p && p.status !== 'sold');
+            saveCartToStorage();
+        }
 
         renderCategoryFilters();
         renderCart();
@@ -71,6 +76,8 @@ function initFirebaseRealtimeSync() {
         }
     }, (error) => {
         console.error("Firestore real-time error:", error);
+        productsState = 'error';
+        renderProducts();
     });
 }
 
@@ -237,6 +244,14 @@ function renderProducts() {
         // ties/legacy items retain their current order instead of using product codes.
         return createdB - createdA;
     });
+
+    if (products.length === 0 && productsState !== 'ready') {
+        const msg = productsState === 'error'
+            ? 'کاڵاکان بار نەبوون، تکایە پەڕەکە نوێ بکەرەوە.'
+            : 'کاڵاکان بار دەکرێن...';
+        grid.innerHTML = `<div class="col-span-full py-12 text-center bg-white rounded-2xl border border-sand text-muted"><p class="font-bold text-charcoal">${msg}</p></div>`;
+        return;
+    }
 
     if (filtered.length === 0) {
         grid.innerHTML = `
@@ -478,7 +493,7 @@ function renderCart() {
             <img src="${safeUrl(item.images[0])}" alt="${esc(item.name)}" class="w-16 h-20 rounded-xl object-cover bg-sand shrink-0" onerror="handleImgError(this, 'کاڵا')">
             <div class="flex-1 min-w-0">
                 <h4 class="font-bold text-charcoal text-sm truncate">${esc(item.name)}</h4>
-                <p class="text-[11px] text-muted mt-0.5">کۆد: #${item.code || item.id} • قەبارە: ${esc(item.size)} • تاک دانە</p>
+                <p class="text-[11px] text-muted mt-0.5">کۆد: #${esc(item.code || item.id)} • قەبارە: ${esc(item.size)} • تاک دانە</p>
                 <p class="font-extrabold text-emeraldAccent text-sm mt-1">${formatIQD(item.price)}</p>
             </div>
             <button onclick="removeFromCart(${item.id})" class="w-8 h-8 rounded-lg hover:bg-red-50 text-red-500 flex items-center justify-center transition" aria-label="سڕینەوە">
@@ -988,6 +1003,11 @@ function renderAdminImagePreviews() {
 
 async function handleAdminAddProduct(e) {
     e.preventDefault();
+    // Codes are derived from the live list; adding before it loads could overwrite a product.
+    if (productsState !== 'ready') {
+        showToast('چاوەڕێ بکە تا کاڵاکان بار دەبن');
+        return;
+    }
     const gender = document.getElementById('admin-gender').value;
     const name = document.getElementById('admin-name').value.trim();
     let category = document.getElementById('admin-category').value;
@@ -1118,7 +1138,7 @@ function renderAdminCustomList() {
         return `
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 bg-cream p-3 rounded-xl border border-sand text-xs">
             <div class="min-w-0 break-words">
-                <span class="font-mono font-bold text-emeraldAccent">#${p.code || p.id}</span>
+                <span class="font-mono font-bold text-emeraldAccent">#${esc(p.code || p.id)}</span>
                 <span class="font-bold text-charcoal mx-1">${esc(p.name)}</span>
                 <span class="text-muted">(${esc(categoryLabels[p.category] || p.category)} • ${esc(p.size)} • ${formatIQD(p.price)})</span>
                 ${isSold ? '<span class="mr-2 inline-block px-2 py-0.5 rounded bg-amber-100 text-amber-800 font-bold">فرۆشراوە</span>' : '<span class="mr-2 inline-block px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 font-bold">بەردەستە</span>'}
